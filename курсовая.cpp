@@ -1,4 +1,4 @@
-﻿#include <vector>
+#include <vector>
 #include <algorithm>
 #include <chrono>
 #include <random>
@@ -82,21 +82,21 @@ int main() {
 
     ofstream csv("results.csv");
 
-    csv << "n;quick_sort;merge_sort;standart_sort;qsort;list_sort\n";
+    csv << "n;quick_sort;merge_sort;std::sort;qsort;list_sort\n";
 
     for (int n : sizes) {
         set<vector<int>> seen;
 
         vector<int> quick(n);
         vector<int> merge(n);
-        vector<int> standart(n);
+        vector<int> sort(n);
         vector<int> qsorted(n);
         vector<int> temp(n);
         forward_list<int> linked;
 
         double quickTotal = 0;
         double mergeTotal = 0;
-        double standartTotal = 0;
+        double sortTotal = 0;
         double qsortTotal = 0;
         double listTotal = 0;
 
@@ -107,7 +107,7 @@ int main() {
             } while (!seen.insert(quick).second);
 
             copy(quick.begin(), quick.end(), merge.begin());
-            copy(quick.begin(), quick.end(), standart.begin());
+            copy(quick.begin(), quick.end(), sort.begin());
             copy(quick.begin(), quick.end(), qsorted.begin());
             linked.assign(quick.begin(), quick.end());
 
@@ -129,11 +129,11 @@ int main() {
 
             start = chrono::steady_clock::now();
 
-            sort(standart.begin(), standart.end());
+            sort(sort.begin(), sort.end());
 
             finish = chrono::steady_clock::now();
 
-            standartTotal += chrono::duration<double, milli>(finish - start).count();
+            sortTotal += chrono::duration<double, milli>(finish - start).count();
 
             start = chrono::steady_clock::now();
 
@@ -151,10 +151,10 @@ int main() {
 
             listTotal += chrono::duration<double, milli>(finish - start).count();
 
-            if (quick != merge || quick != standart || quick != qsorted ||
+            if (quick != merge || quick != sort || quick != qsorted ||
                 !is_sorted(quick.begin(), quick.end()) ||
                 !equal(linked.begin(), linked.end(),
-                    standart.begin(), standart.end()))
+                    sort.begin(), sort.end()))
                 return 2;
         }
 
@@ -165,7 +165,7 @@ int main() {
         s = to_string(mergeTotal / trials);
         replace(s.begin(), s.end(), '.', ',');
         csv << s << ";";
-        s = to_string(standartTotal / trials);
+        s = to_string(sortTotal / trials);
         replace(s.begin(), s.end(), '.', ',');
         csv << s << ";";
         s = to_string(qsortTotal / trials);
